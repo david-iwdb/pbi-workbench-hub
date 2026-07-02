@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+ENV/
+.env/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# JetBrains
+.idea/
+
+# Logs and databases
+*.log
+*.sqlite3
+
+# Ignore local secrets
+.env
+
+# Editor backups
+*~
+*.swp
+*.swo
+
+# Local IWDB development files
+.iwdb-dev/
+
+# Local PBIP project folders
+pbip-projects/
+
+# Private hub subfolders should be ignored
+hub/**/private/
+
+# OS generated files
+Thumbs.db
+ehthumbs.db

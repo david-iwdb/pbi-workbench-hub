@@ -1,0 +1,6 @@
+# PBI Workbench package dependency
+# Replace `pbi-workbench` with your actual package name when published to PyPI.
+pbi-workbench
+
+# If needed, install a local editable clone instead:
+# -e vendor/pbi-workbench

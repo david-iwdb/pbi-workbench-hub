@@ -1,0 +1,190 @@
+# Agent Instruction Registry — pbi-workbench-hub Routing
+# Machine-readable registry for selective instruction loading
+# Agents use this to determine which files to load based on task triggers
+#
+# Scope: End-user agents working with the hub (composition, curation, contribution)
+
+version: "1.0"
+description: "Instruction loading registry for pbi-workbench-hub agent"
+scope: "hub-end-user"
+
+# Core instruction files (foundation layer)
+# Always loaded for context
+
+orchestration:
+  - id: hard-rules
+    file: hard-rules.instructions.md
+    lines: 300
+    purpose: "Non-negotiable constraints that prevent hallucination and maintain system integrity"
+    load_first: true
+    
+  - id: agent-roles
+    file: agent-roles.instructions.md
+    lines: 400
+    purpose: "Define all 16 agentic roles, responsibilities, tool access, and constraints"
+    prerequisite: [hard-rules]
+    
+  - id: orchestration
+    file: orchestration.instructions.md
+    lines: 350
+    purpose: "Scoping conversation flow, decision tree, role assignment, multi-role orchestration"
+    prerequisite: [agent-roles, hard-rules]
+
+composition:
+  - id: boundaries
+    file: boundaries.instructions.md
+    lines: 150
+    purpose: "Hub folder structure, organization, private/public distinction"
+    
+  - id: composition
+    file: composition.instructions.md
+    lines: 200
+    purpose: "How to use pbi-workbench primitives to compose from hub collections"
+    
+  - id: component-curation
+    file: component-curation.instructions.md
+    lines: 180
+    purpose: "Creating, testing, and sharing reusable multi-visual components"
+    
+  - id: style-curation
+    file: style-curation.instructions.md
+    lines: 150
+    purpose: "Creating, testing, and sharing theme presets and color palettes"
+    
+  - id: best-practice-patterns
+    file: best-practice-patterns.instructions.md
+    lines: 200
+    purpose: "Common report scenarios and how to build them from hub collections"
+
+# Workflow files (selective loading)
+# Loaded on demand based on user task
+workflows:
+  
+  - id: pr-contribution
+    file: pr-contribution-workflow.instructions.md
+    lines: 150
+    triggers:
+      - "share this component"
+      - "contribute to the hub"
+      - "open a pull request"
+      - "submit this style"
+      - "make this public"
+      - "pr workflow"
+    prerequisite: [boundaries, component-curation, style-curation]
+    purpose: "Step-by-step PR workflow, automated approval conditions, escalation to moderators"
+    
+  - id: component-sharing
+    file: component-curation.instructions.md
+    lines: 180
+    triggers:
+      - "create a component"
+      - "build a multi-visual blueprint"
+      - "share a component"
+      - "render a component"
+    prerequisite: [composition, boundaries]
+    purpose: "Create and share reusable multi-visual components"
+    
+  - id: style-sharing
+    file: style-curation.instructions.md
+    lines: 150
+    triggers:
+      - "extract a theme"
+      - "share a style"
+      - "create a color palette"
+      - "save this preset"
+    prerequisite: [composition, boundaries]
+    purpose: "Create and share theme presets and color palettes"
+
+# Skills (domain-specific knowledge packages)
+# Accessed via agents when needed for specialized tasks
+skills:
+  
+  - id: hub-catalog
+    file: ../.github/skills/hub-catalog/SKILL.md
+    lines: 120
+    triggers:
+      - "browse components"
+      - "show available styles"
+      - "what workflows exist"
+      - "find a pattern"
+      - "show me a component"
+      - "search the hub"
+    purpose: "Browse and search available components, styles, workflows, and patterns in the hub"
+
+# Decomposition rules
+# Prevents instruction bloat while maintaining expandability
+
+decomposition_rules:
+  
+  line_limits:
+    core_file: 200
+    workflow_file: 150
+    skill_file: 120
+  
+  expansion_strategy: |
+    When a workflow file approaches 150 lines:
+    1. Extract detailed examples → {workflow}.patterns.instructions.md
+    2. Keep workflow file at <120 lines (steps only, minimal examples)
+    3. Link to patterns file from workflow for detailed examples
+  
+  hierarchy_max_depth: 3
+  
+  naming_convention: |
+    {domain}-{workflow-or-concept}.instructions.md
+    
+    Examples:
+      - boundaries.instructions.md (domain)
+      - component-curation.instructions.md (domain.workflow)
+      - style-curation.instructions.md (domain.workflow)
+
+# Loading strategy for agents
+agent_loading:
+  
+  phase_0_orchestration_mandatory: |
+    BEFORE ANY WORK BEGINS, load these orchestration files in order:
+    1. hard-rules.instructions.md — Understand non-negotiable constraints
+    2. agent-roles.instructions.md — Know the 16 agentic roles
+    3. orchestration.instructions.md — Learn the scoping decision tree
+    
+    This phase prevents agents from "getting lost in breadth."
+    Every agent must understand the system architecture first.
+  
+  phase_1_index: |
+    Read copilot-instructions.md — entry point explaining hub role
+    Read this file (REGISTRY.yaml) — understand task-to-file mapping
+    
+  phase_2_prerequisites: |
+    For each user task trigger match:
+    1. Load all composition files (foundation context)
+    2. Load prerequisite files for the matched workflow
+    3. Load the workflow file itself
+    
+  phase_3_optional: |
+    If user request matches a skill trigger:
+    Load the skill file for specialized domain knowledge
+
+# Cross-reference to pbi-workbench instructions
+# These are NOT duplicated in hub; they are referenced and linked to
+
+pbi_workbench_dependencies:
+  
+  - hub_file: composition.instructions.md
+    pbi_workbench_files:
+      - component.instructions.md (rendering, field mapping)
+      - scaffold.instructions.md (visual JSON scaffolding)
+      - layout.instructions.md (positioning, layout templates)
+  
+  - hub_file: component-curation.instructions.md
+    pbi_workbench_files:
+      - component.instructions.md (component structure)
+      - decomposed-schema.instructions.md (field validation)
+  
+  - hub_file: style-curation.instructions.md
+    pbi_workbench_files:
+      - decomposed-schema.instructions.md (theme properties)
+      - helpers-reference.md (styling helpers)
+  
+  - hub_file: best-practice-patterns.instructions.md
+    pbi_workbench_files:
+      - layout.instructions.md (layout patterns)
+      - boundaries.instructions.md (visual scope)
